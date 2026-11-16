@@ -1144,6 +1144,8 @@ function desenharErrosPendentes() {
 
 // ---------------------------------------------------------------- provas
 
+let categoriaProvas = 'enem';
+
 const ARQUIVOS_PROVAS = {
   2025: ['ENEM_2025_P1_CAD_01_DIA_1_AZUL.pdf', 'ENEM_2025_P2_CAD_07_DIA_2_AZUL.pdf'],
   2024: ['ENEM_2024_P1_CAD_01_DIA_1_AZUL.pdf', 'ENEM_2024_P2_CAD_07_DIA_2_AZUL.pdf'],
@@ -1168,15 +1170,83 @@ const PROVAS = Object.entries(ARQUIVOS_PROVAS).flatMap(([ano, arquivos]) =>
   arquivos.map((arquivo, dia) => ({ ano: Number(ano), dia: dia + 1, arquivo }))
 );
 
+const PROVAS_UTFPR = [
+  {
+    ano: 2026,
+    periodo: 'Verão',
+    arquivo: 'utfpr-2026-verao.pdf',
+  },
+  {
+    ano: 2025,
+    periodo: 'Verão',
+    arquivo: 'utfpr-2025-verao.pdf',
+  },
+  {
+    ano: 2024,
+    periodo: 'Inverno',
+    arquivo: 'utfpr-2024-inverno.pdf',
+  },
+  {
+    ano: 2024,
+    periodo: 'Verão',
+    arquivo: 'utfpr-2024-verao.pdf',
+  },
+  {
+    ano: 2023,
+    periodo: 'Inverno',
+    arquivo: 'utfpr-2023-inverno.pdf',
+  },
+];
+
 const CONTEUDO_DIA = {
   1: 'Linguagens, Humanas e Redação · 5h30',
   2: 'Natureza e Matemática · 5h',
 };
 
 function desenharProvas() {
+  const corpo = $('#revisao-corpo');
+  const abas = `
+    <div class="abas provas-abas" id="abas-provas" aria-label="Categoria das provas">
+      <button class="${categoriaProvas === 'enem' ? 'ativa' : ''}" data-categoria="enem" aria-pressed="${categoriaProvas === 'enem'}">ENEM</button>
+      <button class="${categoriaProvas === 'utfpr' ? 'ativa' : ''}" data-categoria="utfpr" aria-pressed="${categoriaProvas === 'utfpr'}">Vestibular UTFPR</button>
+    </div>`;
+
+  const ligarAbas = () => {
+    document.querySelectorAll('#abas-provas button').forEach((botao) => {
+      botao.onclick = () => {
+        categoriaProvas = botao.dataset.categoria;
+        desenharProvas();
+      };
+    });
+  };
+
+  if (categoriaProvas === 'utfpr') {
+    corpo.innerHTML = `
+      ${abas}
+      <p class="fraco">Provas anteriores do vestibular de graduação da UTFPR, disponíveis para abrir ou baixar.</p>
+      ${PROVAS_UTFPR.map((prova) => `
+        <div class="cartao">
+          <h3>Vestibular de ${escapar(prova.periodo)} ${prova.ano}</h3>
+          <div class="linha-prova">
+            <span>
+              <b>Caderno de prova</b>
+              <span class="fraco">PDF oficial da UTFPR</span>
+            </span>
+            <span class="prova-acoes">
+              <a class="botao secundario" href="provas/utfpr/${escapar(prova.arquivo)}" target="_blank" rel="noopener">Abrir</a>
+              <a class="botao secundario" href="provas/utfpr/${escapar(prova.arquivo)}" download="${escapar(prova.arquivo)}">Baixar</a>
+            </span>
+          </div>
+        </div>`).join('')}
+      <p class="fraco">Veja outras edições no <a href="https://www.utfpr.edu.br/cursos/estudenautfpr/vestibular/provas-anteriores" target="_blank" rel="noopener">acervo oficial de provas anteriores da UTFPR</a>.</p>`;
+    ligarAbas();
+    return;
+  }
+
   const anos = [...new Set(PROVAS.map((p) => p.ano))].sort((a, b) => b - a);
 
-  $('#revisao-corpo').innerHTML = `
+  corpo.innerHTML = `
+    ${abas}
     <p class="fraco">Provas oficiais completas em PDF, caderno azul, de 2009 a 2025.
     Abra para fazer no navegador ou baixe para treinar no papel.</p>
     ${anos.map((ano) => `
@@ -1195,6 +1265,7 @@ function desenharProvas() {
           </div>`).join('')}
       </div>`).join('')}
     <p class="fraco">Os gabaritos oficiais também podem ser consultados no site do INEP.</p>`;
+  ligarAbas();
 }
 
 // ---------------------------------------------------------------- resumos
